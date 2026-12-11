@@ -29,6 +29,122 @@ from src.ml_pipeline import train_ml_models, simulate_green_infrastructure
 from src.recommendations import get_cluster_recommendation, get_priority_recommendation
 
 
+def format_priority_regions(data):
+    high_priority = data[data["prioritas_svm"] == "Prioritas Tinggi"].sort_values(
+        "skor_kerawanan",
+        ascending=False,
+    ).head(10)
+    if high_priority.empty:
+        return "Tidak ada wilayah Prioritas Tinggi pada filter saat ini."
+    return "\n".join(
+        f"- {row['nama_wilayah']} ({row['provinsi']}), skor {row['skor_kerawanan']:.1f}"
+        for _, row in high_priority.iterrows()
+    )
+
+
+def build_assistant_context(data, trained_model, province, disaster):
+    high_count = int((data["prioritas_svm"] == "Prioritas Tinggi").sum())
+    cluster_profiles = trained_model["cluster_profiles"].to_string()
+    return (
+        "Anda adalah Green Risk Assistant, asisten analisis dashboard kerawanan bencana "
+        "Indonesia. Jawab dalam Bahasa Indonesia. Gunakan hanya fakta pada konteks berikut "
+        "dan jangan mengarang nilai atau nama wilayah. Jika data tidak cukup, nyatakan "
+        "keterbatasannya. Berikan rekomendasi sebagai saran, bukan kepastian prediksi.\n\n"
+        f"Filter aktif: Provinsi={province}; Jenis bencana={disaster}.\n"
+        f"Jumlah wilayah pada hasil filter: {len(data)}.\n"
+        f"Jumlah Prioritas Tinggi (prediksi SVM): {high_count}.\n"
+        f"Rata-rata RTH: {data['rth_persen'].mean():.2f}%.\n"
+        f"Rata-rata skor kerawanan: {data['skor_kerawanan'].mean():.2f}.\n"
+        f"Metrik R² Linear Regression: {trained_model['regression_metrics']['R2']:.3f} "
+        "(model dilatih pada dataset sebelum filter dashboard).\n"
+        "Daftar 10 wilayah Prioritas Tinggi teratas menurut skor kerawanan:\n"
+        f"{format_priority_regions(data)}\n\n"
+        "Profil rata-rata klaster K-Means (hasil model pada dataset sebelum filter):\n"
+        f"{cluster_profiles}"
+    )
+
+
+def answer_assistant_offline(question, data, trained_model):
+    query = question.casefold()
+    high_priority = data[data["prioritas_svm"] == "Prioritas Tinggi"].sort_values(
+        "skor_kerawanan",
+        ascending=False,
+    )
+
+    if "rth" in query and any(word in query for word in ("pengaruh", "hubungan", "dampak", "korelasi")):
+        correlation = data["rth_persen"].corr(data["skor_kerawanan"])
+        rth_index = trained_model["regression_features"].index("rth_persen")
+        coefficient = float(trained_model["regression"].coef_[rth_index])
+        if pd.isna(correlation):
+            relation = "Korelasi tidak dapat dihitung karena variasi data tidak mencukupi."
+        else:
+            direction = "negatif" if correlation < 0 else "positif" if correlation > 0 else "mendekati nol"
+            relation = f"Korelasi pada data filter saat ini {direction} (r={correlation:.2f})."
+        return (
+            f"{relation} Pada model Linear Regression yang dilatih dengan seluruh data, "
+            f"koefisien RTH adalah {coefficient:.3f} dan R²={trained_model['regression_metrics']['R2']:.3f}. "
+            "Korelasi maupun koefisien model tidak membuktikan hubungan sebab-akibat."
+        )
+
+    if any(word in query for word in ("rekomendasi", "green infrastructure", "banjir", "longsor", "abrasi")):
+        if "banjir" in query:
+            disaster_type = "banjir"
+        elif "longsor" in query:
+            disaster_type = "longsor"
+        elif "abrasi" in query:
+            disaster_type = "abrasi"
+        else:
+            disaster_modes = data["jenis_bencana_dominan"].mode()
+            disaster_type = str(disaster_modes.iloc[0]) if not disaster_modes.empty else "umum"
+        recommendation = get_priority_recommendation("Prioritas Tinggi", disaster_type)
+        return f"Rekomendasi untuk {disaster_type}: {recommendation}"
+
+    if "prioritas tinggi" in query:
+        return (
+            f"Ada {len(high_priority)} wilayah Prioritas Tinggi pada hasil filter. "
+            f"Daftar teratas berdasarkan skor kerawanan:\n{format_priority_regions(data)}"
+        )
+
+    if any(word in query for word in ("daerah mana", "wilayah mana", "paling rawan", "tertinggi")):
+        top_regions = data.sort_values("skor_kerawanan", ascending=False).head(10)
+        lines = "\n".join(
+            f"- {row['nama_wilayah']} ({row['provinsi']}), skor {row['skor_kerawanan']:.1f}"
+            for _, row in top_regions.iterrows()
+        )
+        return f"Wilayah dengan skor kerawanan tertinggi pada hasil filter:\n{lines}"
+
+    if "rth" in query or "ruang terbuka hijau" in query:
+        return f"Rata-rata RTH pada {len(data)} wilayah yang sedang difilter adalah {data['rth_persen'].mean():.2f}%."
+
+    if "jumlah" in query or "berapa" in query or "prioritas" in query:
+        return f"Terdapat {len(high_priority)} wilayah Prioritas Tinggi dari {len(data)} wilayah pada hasil filter."
+
+    return (
+        f"Ringkasan filter saat ini: {len(data)} wilayah, {len(high_priority)} Prioritas Tinggi, "
+        f"rata-rata RTH {data['rth_persen'].mean():.2f}%, dan rata-rata skor kerawanan "
+        f"{data['skor_kerawanan'].mean():.2f}. Tanyakan tentang wilayah berisiko, RTH, "
+        "prioritas, atau rekomendasi Green Infrastructure untuk detail."
+    )
+
+
+def ask_gemini(api_key, conversation, context):
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=conversation,
+        config=types.GenerateContentConfig(
+            system_instruction=context,
+            temperature=0.25,
+        ),
+    )
+    if not response.text or not response.text.strip():
+        raise ValueError("Gemini mengembalikan jawaban kosong.")
+    return response.text.strip()
+
+
 st.set_page_config(
     page_title="Dashboard Kerawanan Bencana & Green Infrastructure",
     page_icon="🌿",
@@ -74,12 +190,12 @@ st.markdown(
     }
     [data-testid="stMain"] .block-container {
         max-width: 1500px;
-        padding-top: 1.5rem;
+        padding-top: 3.75rem !important;
         padding-bottom: 3rem;
     }
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-        border-right: 1px solid #E2E8F0;
+        background: linear-gradient(180deg, #ECFDF5 0%, #F0F9FF 60%, #F8FAFC 100%);
+        border-right: 1px solid #CBD5E1;
         box-shadow: 8px 0 24px rgba(15, 23, 42, .025);
     }
     [data-testid="stSidebar"] * { color: #334155; }
@@ -145,8 +261,8 @@ st.markdown(
         transition: all .18s ease;
     }
     [data-testid="stTabs"] button[aria-selected="true"] {
-        color: #FFFFFF;
-        background: var(--emerald-500);
+        color: #FFFFFF !important;
+        background: #10B981 !important;
         box-shadow: 0 5px 14px rgba(16, 185, 129, .22);
         font-weight: 800;
     }
@@ -197,7 +313,7 @@ st.markdown(
         box-shadow: 0 10px 30px rgba(14, 165, 233, .08);
     }
     .hero-eyebrow {
-        color: #FFFFFF;
+        color: #047857;
         font-size: .76rem;
         font-weight: 800;
         letter-spacing: .13em;
@@ -217,7 +333,7 @@ st.markdown(
         border: 1px solid #6EE7B7;
         border-radius: 999px;
         background: linear-gradient(135deg, #10B981, #059669);
-        color: #047857;
+        color: #FFFFFF;
         font-size: .85rem;
         font-weight: 800;
         box-shadow: 0 8px 18px rgba(5, 150, 105, .16);
@@ -336,6 +452,20 @@ with st.sidebar:
             "Kelas Prioritas SVM",
         ],
     )
+    with st.expander("Pengaturan Green Risk Assistant"):
+        try:
+            configured_gemini_key = st.secrets.get("GEMINI_API_KEY", "")
+        except st.errors.StreamlitSecretNotFoundError:
+            configured_gemini_key = ""
+        entered_gemini_key = st.text_input(
+            "Gemini API key (opsional)",
+            type="password",
+            key="green_risk_gemini_api_key",
+            help="Key dari Streamlit secrets lebih diutamakan. Tanpa key, asisten memakai mode offline.",
+        )
+        st.caption(
+            "API key dipakai hanya untuk permintaan Gemini dan tidak disimpan dalam riwayat chat."
+        )
 
 model = train_ml_models(df_raw)
 df = model["df"].copy()
@@ -344,6 +474,10 @@ if selected_province != "Semua Provinsi":
     df = df[df["provinsi"] == selected_province]
 if selected_disaster != "Semua Jenis Bencana":
     df = df[df["jenis_bencana_dominan"] == selected_disaster]
+
+if df.empty:
+    st.warning("Tidak ada data untuk kombinasi filter yang dipilih. Silakan ubah filter Provinsi atau Jenis Bencana.")
+    st.stop()
 
 geojson = load_real_geojson_or_generate(
     str(DATA_DIR),
@@ -382,11 +516,12 @@ kpi_html = '<div class="kpi-grid">' + "".join(
 ) + '</div>'
 st.markdown(kpi_html, unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🗺️ Peta & Ringkasan",
     "◉ Analisis Klaster",
     "📈 Hubungan & Prediksi",
     "✅ Prioritas & Tata Ruang Hijau",
+    "💬 Tanya Asisten AI",
 ])
 
 with tab1:
@@ -547,3 +682,81 @@ with tab4:
         file_name="hasil_analisis_green_infrastructure.csv",
         mime="text/csv",
     )
+
+with tab5:
+    with st.container(border=True):
+        st.markdown('<div class="section-heading">Green Risk Assistant</div>', unsafe_allow_html=True)
+        st.caption(
+            "Tanyakan tentang wilayah, prioritas, RTH, atau strategi Green Infrastructure. "
+            "Jawaban selalu menggunakan filter dashboard yang sedang aktif."
+        )
+
+        quick_prompts = [
+            "Daerah mana saja yang masuk Prioritas Tinggi?",
+            "Bagaimana pengaruh RTH terhadap skor kerawanan?",
+            "Rekomendasi Green Infrastructure untuk banjir",
+            "Berapa rata-rata RTH pada wilayah terpilih?",
+        ]
+        prompt_columns = st.columns(2)
+        for index, quick_prompt in enumerate(quick_prompts):
+            with prompt_columns[index % 2]:
+                if st.button(
+                    quick_prompt,
+                    key=f"green_risk_quick_prompt_{index}",
+                    use_container_width=True,
+                ):
+                    st.session_state["green_risk_pending_prompt"] = quick_prompt
+
+        chat_history = st.session_state.setdefault("green_risk_chat_history", [])
+        for message in chat_history:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
+
+        typed_prompt = st.chat_input(
+            "Tulis pertanyaan analisis...",
+            key="green_risk_chat_input",
+        )
+        pending_prompt = st.session_state.pop("green_risk_pending_prompt", None)
+        prompt = typed_prompt or pending_prompt
+        if prompt:
+            chat_history.append({"role": "user", "content": prompt})
+            with st.chat_message("user"):
+                st.markdown(prompt)
+
+            secret_key = str(configured_gemini_key or "").strip()
+            manual_key = str(entered_gemini_key or "").strip()
+            gemini_key = secret_key or manual_key
+            offline_answer = answer_assistant_offline(prompt, df, model)
+
+            with st.chat_message("assistant"):
+                if gemini_key:
+                    prior_messages = chat_history[-7:-1]
+                    conversation = "\n".join(
+                        f"{'Pengguna' if message['role'] == 'user' else 'Asisten'}: {message['content']}"
+                        for message in prior_messages
+                    )
+                    conversation += f"\nPengguna: {prompt}"
+                    context = build_assistant_context(
+                        df,
+                        model,
+                        selected_province,
+                        selected_disaster,
+                    )
+                    try:
+                        with st.spinner("Green Risk Assistant sedang menganalisis..."):
+                            answer = ask_gemini(gemini_key, conversation, context)
+                    except ImportError:
+                        st.warning("Paket google-genai belum tersedia. Menampilkan jawaban offline.")
+                        answer = offline_answer
+                    except Exception as exc:
+                        st.warning(
+                            f"Gemini tidak dapat diakses ({type(exc).__name__}). "
+                            "Menampilkan jawaban offline."
+                        )
+                        answer = offline_answer
+                else:
+                    st.caption("Mode offline aktif — tambahkan GEMINI_API_KEY untuk mengaktifkan Gemini.")
+                    answer = offline_answer
+
+                st.markdown(answer)
+            chat_history.append({"role": "assistant", "content": answer})

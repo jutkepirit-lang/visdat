@@ -7,3 +7,4 @@ folium>=0.15
 streamlit-folium>=0.18
 geopandas>=0.14
 shapely>=2.0
+google-genai>=1.0.0
