@@ -182,7 +182,7 @@ st.markdown(
     .stApp {
         background:
             linear-gradient(rgba(2, 10, 25, .48), rgba(2, 10, 25, .58)),
-            url("/app/static/background-peta-bencana.png") center / cover fixed,
+            url("app/static/background-peta-bencana.png") center / cover fixed,
             #07172C;
         color: var(--slate-950);
     }
