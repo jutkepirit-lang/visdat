@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT))
 
 from src.charts import (
     plot_priority_distribution,
+    plot_annual_disaster_trend,
     plot_top_risk,
+    plot_top_disaster_events,
     plot_elbow_silhouette,
     plot_cluster_profiles,
     plot_regression_scatter,
@@ -146,7 +148,7 @@ def ask_gemini(api_key, conversation, context):
 
 
 st.set_page_config(
-    page_title="Dashboard Kerawanan Bencana & Green Infrastructure",
+    page_title="Pemetaan Bencana",
     page_icon="🌿",
     layout="wide",
 )
@@ -178,15 +180,25 @@ st.markdown(
     }
 
     .stApp {
-        background: #F8FAFC;
+        background:
+            linear-gradient(rgba(2, 10, 25, .48), rgba(2, 10, 25, .58)),
+            url("/app/static/background-peta-bencana.png") center / cover fixed,
+            #07172C;
         color: var(--slate-950);
     }
     [data-testid="stHeader"] {
-        background: #F8FAFC;
+        display: none;
     }
     [data-testid="stMain"] .block-container {
         max-width: 1500px;
-        padding: 2rem 2rem 3rem;
+        padding: 6.5rem 2rem 3rem;
+    }
+    [data-testid="stTabs"] {
+        padding: 18px;
+        border: 1px solid rgba(226, 232, 240, .9);
+        border-radius: 16px;
+        background: #F8FAFC;
+        box-shadow: 0 12px 32px rgba(2, 10, 25, .18);
     }
     [data-testid="stSidebar"],
     [data-testid="stSidebarCollapsedControl"],
@@ -194,19 +206,26 @@ st.markdown(
         display: none !important;
     }
     .app-navbar {
-        position: sticky;
-        top: 3.75rem;
-        z-index: 20;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 20px;
-        padding: 6px 0 14px;
-        margin: 2rem 0 14px;
-        border-bottom: 1px solid #E2E8F0;
-        background: #F8FAFC;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px max(1rem, calc((100vw - 1500px) / 2 + 2rem));
+        margin: 0;
+        border-bottom: 1px solid rgba(226, 232, 240, .36);
+        background: rgba(5, 20, 42, .62);
+        backdrop-filter: blur(10px);
     }
-    #landing-title, #national-summary, #dashboard-tabs { scroll-margin-top: 6rem; }
+    .app-navbar .navbar-brand,
+    .app-navbar .navbar-links a { color: #F8FAFC !important; }
+    #landing-title, #national-summary, #dashboard-tabs, #risk-context-title { scroll-margin-top: 6rem; }
     .navbar-links {
         display: flex;
         align-items: center;
@@ -237,6 +256,86 @@ st.markdown(
         border-radius: 10px;
         background: #D1FAE5;
         font-size: 1.1rem;
+    }
+    .st-key-landing-hero {
+        position: relative;
+        min-height: 360px;
+        margin: -2.5rem 0 24px;
+        padding: clamp(8px, 1.5vw, 18px) clamp(24px, 5vw, 56px) clamp(24px, 5vw, 56px);
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    .landing-hero-copy { max-width: 760px; }
+    .landing-kicker {
+        color: #A7F3D0;
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+    .landing-title {
+        margin: 10px 0 14px;
+        color: #FFFFFF !important;
+        font-size: clamp(2.4rem, 6vw, 4.5rem);
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -.045em;
+    }
+    .landing-copy {
+        max-width: 620px;
+        margin: 0 0 22px;
+        color: #E2E8F0 !important;
+        font-size: clamp(.95rem, 1.5vw, 1.08rem);
+        line-height: 1.65;
+    }
+    .landing-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .landing-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 150px;
+        padding: 12px 16px;
+        border: 1px solid rgba(226, 232, 240, .24);
+        border-radius: 10px;
+        background: rgba(15, 35, 62, .72);
+        color: #D7E4F3;
+        font-size: .76rem;
+        backdrop-filter: blur(6px);
+    }
+    .landing-stat strong {
+        color: #FFFFFF;
+        font-size: 1.25rem;
+    }
+    .landing-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        background: #A7F3D0;
+        color: #064E3B !important;
+        font-size: .88rem;
+        font-weight: 800;
+        text-decoration: none !important;
+    }
+    .landing-cta:hover { background: #D1FAE5; }
+    .st-key-landing-hero [data-testid="stPopover"] { margin-top: 16px; }
+    .st-key-landing-hero [data-testid="stPopover"] button {
+        min-width: 132px;
+        border: 0;
+        background: #A7F3D0 !important;
+        color: #064E3B !important;
+    }
+    .st-key-landing-hero [data-testid="stPopover"] button:hover {
+        background: #D1FAE5 !important;
     }
     [data-testid="stMetric"] {
         background: var(--surface);
@@ -326,114 +425,18 @@ st.markdown(
         border-radius: 4px;
     }
 
-    .st-key-landing-map-hero {
-        position: relative;
-        margin: 0 0 24px;
-        overflow: hidden;
-        border-radius: 16px;
-        background: #0B2832;
-    }
-    .st-key-landing-map-hero [data-testid="stCustomComponentV1"] {
-        height: 460px !important;
-        overflow: hidden;
-    }
-    .st-key-landing-map-hero iframe {
-        display: block;
-        width: 100% !important;
-        height: 460px !important;
-        border: 0;
-    }
-    .st-key-landing-map-overlay {
-        position: absolute;
-        top: 72px;
-        left: 16px;
-        z-index: 1000;
-        width: min(440px, calc(100% - 32px));
-        gap: 10px !important;
-        padding: 18px;
-        border: 1px solid rgba(226, 232, 240, .28);
-        border-radius: 14px;
-        background: rgba(5, 24, 31, .86);
-        box-shadow: 0 8px 26px rgba(2, 12, 18, .16);
-        backdrop-filter: blur(4px);
-        color: #FFFFFF;
-    }
-    .st-key-landing-map-overlay [data-testid="stPopover"] button {
-        min-width: 132px;
-        border: 0;
-        background: #A7F3D0 !important;
-        color: #064E3B !important;
-    }
-    .st-key-landing-map-overlay [data-testid="stPopover"] button:hover {
-        background: #D1FAE5 !important;
-        color: #064E3B !important;
-    }
-    .landing-kicker {
-        color: #A7F3D0;
-        font-size: .76rem;
-        font-weight: 800;
-        letter-spacing: .13em;
-        text-transform: uppercase;
-    }
-    .landing-title {
-        margin: 8px 0;
-        color: #FFFFFF !important;
-        font-size: clamp(2rem, 4vw, 3rem);
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -.045em;
-    }
-    .landing-copy {
-        max-width: 400px;
-        margin: 0 0 12px;
-        color: #E2E8F0 !important;
-        font-size: .88rem;
-        line-height: 1.5;
-    }
-    .landing-cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 12px;
-        padding: 9px 13px;
-        border-radius: 8px;
-        background: #A7F3D0;
-        color: #064E3B !important;
-        font-size: .85rem;
-        font-weight: 800;
-        text-decoration: none !important;
-    }
-    .landing-cta:hover {
-        background: #D1FAE5;
-        color: #064E3B !important;
-    }
-    .landing-attribution {
-        margin: 8px 0 0;
-        color: #CBD5E1;
-        font-size: .72rem;
-    }
-    .landing-data-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 16px;
-        padding: 8px 12px;
-        border: 1px solid rgba(226, 232, 240, .35);
-        border-radius: 999px;
-        background: rgba(15, 23, 42, .68);
-        color: #F8FAFC;
-        font-size: .8rem;
-        font-weight: 700;
-    }
-    .landing-data-badge strong { color: #A7F3D0; }
     .risk-context {
         display: grid;
         grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
         align-items: center;
         gap: clamp(20px, 4vw, 56px);
-        padding: 18px 0 24px;
-        margin-bottom: 8px;
-        border-bottom: 1px solid #DCE5E1;
+        margin: 28px 0 18px;
+        padding: 24px;
+        border: 1px solid rgba(226, 232, 240, .24);
+        border-radius: 16px;
+        background: rgba(5, 20, 42, .78);
+        box-shadow: 0 12px 32px rgba(2, 10, 25, .18);
+        backdrop-filter: blur(8px);
     }
     .risk-kicker {
         color: #047857;
@@ -444,13 +447,13 @@ st.markdown(
     }
     .risk-context h2 {
         margin: 7px 0 8px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: clamp(1.35rem, 2.4vw, 1.9rem);
         line-height: 1.2;
     }
     .risk-context-copy {
         margin: 0;
-        color: #475569;
+        color: #D7E4F3;
         line-height: 1.6;
     }
     .risk-topics {
@@ -461,10 +464,10 @@ st.markdown(
     .risk-topic {
         min-height: 130px;
         padding: 16px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid rgba(226, 232, 240, .28);
         border-left: 3px solid #059669;
         border-radius: 10px;
-        background: #FFFFFF;
+        background: rgba(15, 35, 62, .8);
         transition: opacity .45s ease, transform .45s ease, box-shadow .2s ease;
     }
     .risk-topic[data-reveal-pending="true"] {
@@ -488,20 +491,21 @@ st.markdown(
     }
     .risk-topic h3 {
         margin: 8px 0 5px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: 1rem;
     }
     .risk-topic p {
         margin: 0;
-        color: #475569;
+        color: #D7E4F3;
         font-size: .85rem;
         line-height: 1.5;
     }
     .landing-data-note {
         margin: 0 0 20px;
-        color: #64748B;
+        color: #E2E8F0;
         font-size: .78rem;
         line-height: 1.5;
+        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
     }
     .st-key-chat-bubble {
         position: fixed !important;
@@ -545,9 +549,46 @@ st.markdown(
     }
     .section-heading {
         margin: 20px 0 12px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: 1.05rem;
         font-weight: 800;
+        text-shadow: 0 1px 4px rgba(2, 10, 25, .65);
+    }
+    .analysis-note {
+        margin: -4px 0 16px;
+        color: #CBD5E1;
+        font-size: .82rem;
+        line-height: 1.5;
+        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
+    }
+    .st-key-analysis-chart-trend,
+    .st-key-analysis-chart-regions,
+    .st-key-analysis-chart-priority {
+        overflow: hidden;
+        padding: 14px 14px 4px;
+        border: 1px solid rgba(103, 232, 249, .3);
+        border-radius: 22px;
+        background:
+            linear-gradient(145deg, rgba(14, 116, 144, .34), rgba(7, 24, 45, .68) 58%, rgba(30, 64, 110, .32)),
+            rgba(4, 18, 38, .56);
+        box-shadow:
+            inset 0 1px 0 rgba(224, 252, 255, .25),
+            inset 0 -1px 0 rgba(34, 211, 238, .12),
+            0 18px 42px rgba(2, 10, 25, .32),
+            0 0 28px rgba(14, 165, 233, .1);
+        backdrop-filter: blur(24px) saturate(175%);
+        -webkit-backdrop-filter: blur(24px) saturate(175%);
+        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .st-key-analysis-chart-trend:hover,
+    .st-key-analysis-chart-regions:hover,
+    .st-key-analysis-chart-priority:hover {
+        border-color: rgba(103, 232, 249, .55);
+        box-shadow:
+            inset 0 1px 0 rgba(224, 252, 255, .3),
+            0 22px 48px rgba(2, 10, 25, .36),
+            0 0 32px rgba(14, 165, 233, .16);
+        transform: translateY(-2px);
     }
     #national-summary { scroll-margin-top: 1.25rem; }
     .kpi-grid {
@@ -560,10 +601,11 @@ st.markdown(
         position: relative;
         min-height: 112px;
         padding: 16px 18px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid rgba(226, 232, 240, .28);
         border-radius: 12px;
-        background: #FFFFFF;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+        background: rgba(5, 20, 42, .82);
+        box-shadow: 0 8px 24px rgba(2, 10, 25, .18);
+        backdrop-filter: blur(8px);
         overflow: hidden;
     }
     .kpi-card:hover {
@@ -585,17 +627,24 @@ st.markdown(
     .kpi-label {
         min-height: 40px;
         padding-right: 46px;
-        color: #64748B;
+        color: #D7E4F3;
         font-size: .78rem;
         font-weight: 700;
         line-height: 1.35;
     }
     .kpi-value {
-        color: #0F172A;
+        color: #FFFFFF;
         font-size: clamp(1.5rem, 2.4vw, 2.15rem);
         font-weight: 800;
         line-height: 1;
         letter-spacing: -.04em;
+    }
+    .kpi-detail {
+        margin-top: 7px;
+        color: #CBD5E1;
+        font-size: .72rem;
+        font-weight: 600;
+        line-height: 1.35;
     }
     .kpi-icon {
         position: absolute;
@@ -611,25 +660,17 @@ st.markdown(
         font-size: 1rem;
     }
     @media (max-width: 900px) {
-        [data-testid="stMain"] .block-container { padding: 1.5rem 1.25rem 2rem; }
+        [data-testid="stMain"] .block-container { padding: 6.5rem 1.25rem 2rem; }
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 700px) {
-        [data-testid="stMain"] .block-container { padding: 1.25rem 1rem 2rem; }
+        [data-testid="stMain"] .block-container { padding: 6.5rem 1rem 2rem; }
+        .st-key-landing-hero { margin-top: -1.25rem; }
         .app-navbar { align-items: flex-start; }
         .navbar-links { gap: 12px; }
         .navbar-links a { font-size: .8rem; }
         .navbar-brand { font-size: .9rem; }
         .navbar-brand-mark { width: 30px; height: 30px; }
-        .st-key-landing-map-overlay {
-            top: 68px;
-            left: 10px;
-            width: min(380px, calc(100% - 20px));
-            padding: 14px;
-            gap: 6px !important;
-        }
-        .landing-map-description { display: none; }
-        .landing-map-title { font-size: clamp(1.75rem, 8vw, 2.4rem); }
         .risk-context { grid-template-columns: 1fr; gap: 16px; }
         [data-testid="stTabs"] [role="tablist"] { justify-content: flex-start; }
         [data-testid="stTabs"] button[role="tab"] { flex: 0 0 auto; }
@@ -644,10 +685,6 @@ st.markdown(
     @media (max-width: 450px) {
         .kpi-grid { grid-template-columns: 1fr; }
         .kpi-card { min-height: 96px; }
-        .st-key-landing-map-overlay { width: calc(100% - 88px); }
-        .landing-map-description { display: none; }
-        .st-key-landing-map-hero [data-testid="stCustomComponentV1"],
-        .st-key-landing-map-hero iframe { height: 420px !important; }
         .risk-topics { grid-template-columns: 1fr; }
         .risk-topic { min-height: auto; }
     }
@@ -687,91 +724,76 @@ st.markdown(
     <nav class="app-navbar" aria-label="Navigasi utama">
         <div class="navbar-brand">
             <span class="navbar-brand-mark" aria-hidden="true">🌿</span>
-            <span>Green Risk</span>
+            <span>Pemetaan Bencana</span>
         </div>
         <div class="navbar-links">
             <a href="#landing-title">Beranda</a>
-            <a href="#national-summary">Ringkasan</a>
-            <a href="#dashboard-tabs">Analisis</a>
+            <a href="#national-summary">Data</a>
+            <a href="#dashboard-tabs">Peta</a>
         </div>
     </nav>
     """,
     unsafe_allow_html=True,
 )
 
-dataset_count = f"{len(model['df']):,}".replace(",", ".")
-with st.container(key="landing-map-hero"):
-    with st.container(key="landing-map-overlay"):
-        st.markdown(
-            """
+with st.container(key="landing-hero"):
+    st.markdown(
+        f"""
+        <div class="landing-hero-copy">
             <div class="landing-kicker">Indonesia • Kesiapsiagaan bencana</div>
-            <h1 class="landing-title landing-map-title" id="landing-title">Pemetaan Bencana</h1>
-            <p class="landing-copy landing-map-description">
-                Jelajahi titik kerawanan kabupaten/kota pada peta satelit interaktif.
-                Geser peta atau gunakan kontrol zoom untuk melihat wilayah lebih dekat.
+            <h1 class="landing-title" id="landing-title">Pemetaan Bencana</h1>
+            <p class="landing-copy">
+                Jelajahi data kejadian dan tingkat kerawanan kabupaten/kota di Indonesia.
+                Ringkasan wilayah membantu melihat pola risiko dan mendukung penentuan
+                prioritas mitigasi.
             </p>
+            <div class="landing-stats">
+                <div class="landing-stat">
+                    <strong>{len(model['df']):,}</strong>
+                    <span>kabupaten/kota dalam dataset</span>
+                </div>
+                <div class="landing-stat">
+                    <strong>2020–2024</strong>
+                    <span>rentang data kejadian</span>
+                </div>
+            </div>
             <a class="landing-cta" href="#national-summary">
-                Jelajahi dashboard <span aria-hidden="true">↓</span>
+                Lihat ringkasan <span aria-hidden="true">↓</span>
             </a>
-            """,
-            unsafe_allow_html=True,
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.popover("Filter data", type="primary"):
+        selected_province = st.selectbox(
+            "Provinsi",
+            province_options,
+            key="province_filter",
         )
-        with st.popover("Filter peta", type="primary"):
-            selected_province = st.selectbox(
-                "Provinsi",
-                province_options,
-                key="province_filter",
-            )
-            selected_disaster = st.selectbox(
-                "Jenis bencana dominan",
-                disaster_options,
-                key="disaster_filter",
-            )
-            active_layer = st.selectbox(
-                "Lapisan peta",
-                layer_options,
-                key="active_layer_filter",
-            )
-
-        df = model["df"].copy()
-        if selected_province != "Semua Provinsi":
-            df = df[df["provinsi"] == selected_province]
-        if selected_disaster != "Semua Jenis Bencana":
-            df = df[df["jenis_bencana_dominan"] == selected_disaster]
-
-        if df.empty:
-            st.warning("Tidak ada data untuk kombinasi filter yang dipilih. Silakan ubah filter Provinsi atau Jenis Bencana.")
-            st.stop()
-
-        st.markdown(
-            f'<div class="landing-data-badge">Dataset: <strong>{dataset_count} record</strong>'
-            f' · <strong>{len(df):,} wilayah</strong> aktif</div>'.replace(",", "."),
-            unsafe_allow_html=True,
+        selected_disaster = st.selectbox(
+            "Jenis bencana dominan",
+            disaster_options,
+            key="disaster_filter",
+        )
+        active_layer = st.selectbox(
+            "Lapisan peta analisis",
+            layer_options,
+            key="active_layer_filter",
         )
 
-    landing_map = build_folium_map(geojson, df, active_layer)
-    st_folium(
-        landing_map,
-        width=None,
-        height=460,
-        returned_objects=[],
-        key="landing_map",
-    )
+df = model["df"].copy()
+if selected_province != "Semua Provinsi":
+    df = df[df["provinsi"] == selected_province]
+if selected_disaster != "Semua Jenis Bencana":
+    df = df[df["jenis_bencana_dominan"] == selected_disaster]
+if df.empty:
+    st.warning("Tidak ada data untuk kombinasi filter yang dipilih. Silakan ubah filter Provinsi atau Jenis Bencana.")
+    st.stop()
 
-with st.expander("Pengaturan Green Risk Assistant"):
-    try:
-        configured_gemini_key = st.secrets.get("GEMINI_API_KEY", "")
-    except st.errors.StreamlitSecretNotFoundError:
-        configured_gemini_key = ""
-    entered_gemini_key = st.text_input(
-        "Gemini API key (opsional)",
-        type="password",
-        key="green_risk_gemini_api_key",
-        help="Key dari Streamlit secrets lebih diutamakan. Tanpa key, asisten memakai mode offline.",
-    )
-    st.caption(
-        "API key dipakai hanya untuk permintaan Gemini dan tidak disimpan dalam riwayat chat."
-    )
+try:
+    configured_gemini_key = st.secrets.get("GEMINI_API_KEY", "")
+except st.errors.StreamlitSecretNotFoundError:
+    configured_gemini_key = ""
 
 st.markdown(
     """
@@ -799,30 +821,75 @@ st.markdown(
         </div>
     </section>
     <p class="landing-data-note">
-        Catatan data: dataset kejadian mencakup 2020–2024. Titik peta merepresentasikan wilayah
-        kabupaten/kota dengan koordinat simulasi; sebagian variabel lingkungan merupakan proksi.
+        Catatan data: dataset kejadian mencakup 2020–2024. Peta analisis menggunakan koordinat
+        simulasi; variabel lingkungan dan kategori ancaman sebagian merupakan proksi, bukan
+        pemantauan kejadian secara langsung.
     </p>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="section-heading" id="national-summary">Ringkasan Nasional</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-heading" id="national-summary">Ringkasan Berdasarkan Filter Aktif</div>', unsafe_allow_html=True)
 
+filter_context = f"{selected_province} · {selected_disaster}"
+high_priority_count = int((df["prioritas_svm"] == "Prioritas Tinggi").sum())
 kpi_values = [
-    ("blue", "▦", "Kab/Kota Dianalisis", f"{len(df):,}".replace(",", ".")),
-    ("coral", "!", "Prioritas Tinggi", str(int((df["prioritas_svm"] == "Prioritas Tinggi").sum()))),
-    ("emerald", "♣", "Rata-rata RTH", f"{df['rth_persen'].mean():.1f}%"),
-    ("amber", "◆", "Rata-rata Skor Kerawanan", f"{df['skor_kerawanan'].mean():.1f}"),
+    (
+        "blue", "▦", "Kabupaten/Kota dalam Filter",
+        f"{len(df):,}".replace(",", "."),
+        filter_context,
+    ),
+    (
+        "coral", "!", "Kabupaten/Kota Prioritas Tinggi",
+        str(high_priority_count),
+        f"hasil klasifikasi SVM · {len(df):,} wilayah dalam filter".replace(",", "."),
+    ),
+    (
+        "emerald", "♣", "Rata-rata RTH",
+        f"{df['rth_persen'].mean():.1f}%",
+        "estimasi persentase tutupan hijau",
+    ),
+    (
+        "amber", "◆", "Rata-rata Skor Kerawanan",
+        f"{df['skor_kerawanan'].mean():.1f}",
+        "skala komposit 0–100",
+    ),
 ]
 kpi_html = '<div class="kpi-grid">' + "".join(
-    f'<div class="kpi-card {color}">'
+    f'<div class="kpi-card {color}" title="{detail}">'
     f'<span class="kpi-icon">{icon}</span>'
     f'<div class="kpi-label">{label}</div>'
     f'<div class="kpi-value">{value}</div>'
+    f'<div class="kpi-detail">{detail}</div>'
     f'</div>'
-    for color, icon, label, value in kpi_values
+    for color, icon, label, value, detail in kpi_values
 ) + '</div>'
 st.markdown(kpi_html, unsafe_allow_html=True)
+
+st.markdown('<div class="section-heading">Analisis Kejadian Bencana</div>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="analysis-note">Chart kejadian memakai data historis 2020–2024 dan mengikuti '
+    'filter wilayah aktif. Distribusi prioritas merupakan hasil klasifikasi SVM.</p>',
+    unsafe_allow_html=True,
+)
+chart_left, chart_right = st.columns(2)
+with chart_left:
+    with st.container(key="analysis-chart-trend"):
+        fig = plot_annual_disaster_trend(df)
+        st.pyplot(fig)
+        plt.close(fig)
+with chart_right:
+    with st.container(key="analysis-chart-regions"):
+        fig = plot_top_disaster_events(df)
+        st.pyplot(fig)
+        plt.close(fig)
+
+priority_chart, _ = st.columns(2)
+with priority_chart:
+    with st.container(key="analysis-chart-priority"):
+        fig = plot_priority_distribution(df)
+        st.pyplot(fig)
+        plt.close(fig)
 
 st.markdown('<div id="dashboard-tabs"></div>', unsafe_allow_html=True)
 tab1, tab2, tab3, tab4 = st.tabs([
@@ -1035,9 +1102,7 @@ with st.container(key="chat-bubble").popover(
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        secret_key = str(configured_gemini_key or "").strip()
-        manual_key = str(entered_gemini_key or "").strip()
-        gemini_key = secret_key or manual_key
+        gemini_key = str(configured_gemini_key or "").strip()
         offline_answer = answer_assistant_offline(prompt, df, model)
 
         with st.chat_message("assistant"):
@@ -1078,19 +1143,6 @@ st.html(
     <script>
     (() => {
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const cta = document.querySelector(".landing-cta");
-        const dashboard = document.querySelector("#national-summary");
-
-        if (cta && dashboard) {
-            cta.addEventListener("click", (event) => {
-                event.preventDefault();
-                dashboard.scrollIntoView({
-                    behavior: reducedMotion ? "auto" : "smooth",
-                    block: "start"
-                });
-            });
-        }
-
         const topics = document.querySelectorAll(".risk-topic:not(.is-visible)");
         if (reducedMotion || !("IntersectionObserver" in window)) {
             topics.forEach((topic) => topic.classList.add("is-visible"));
