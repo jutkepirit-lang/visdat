@@ -181,9 +181,9 @@ st.markdown(
 
     .stApp {
         background:
-            linear-gradient(rgba(248, 250, 252, .9), rgba(248, 250, 252, .93)),
+            linear-gradient(rgba(2, 10, 25, .48), rgba(2, 10, 25, .58)),
             url("app/static/background-peta-bencana.png") center / cover fixed,
-            #F8FAFC;
+            #07172C;
         color: var(--slate-950);
     }
     [data-testid="stHeader"] {
@@ -191,14 +191,14 @@ st.markdown(
     }
     [data-testid="stMain"] .block-container {
         max-width: 1500px;
-        padding: 4.5rem 2rem 3rem;
+        padding: 6.5rem 2rem 3rem;
     }
     [data-testid="stTabs"] {
         padding: 18px;
         border: 1px solid rgba(226, 232, 240, .9);
         border-radius: 16px;
-        background: rgba(248, 250, 252, .94);
-        box-shadow: 0 12px 32px rgba(15, 23, 42, .1);
+        background: #F8FAFC;
+        box-shadow: 0 12px 32px rgba(2, 10, 25, .18);
     }
     [data-testid="stSidebar"],
     [data-testid="stSidebarCollapsedControl"],
@@ -217,36 +217,28 @@ st.markdown(
         gap: 20px;
         box-sizing: border-box;
         width: 100%;
-        padding: 12px max(1.5rem, calc((100vw - 1500px) / 2 + 2rem));
+        padding: 12px max(1rem, calc((100vw - 1500px) / 2 + 2rem));
         margin: 0;
-        border-bottom: 1px solid #E2E8F0;
-        background: rgba(255, 255, 255, .97);
-        box-shadow: 0 4px 18px rgba(15, 23, 42, .07);
-        backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(226, 232, 240, .36);
+        background: rgba(5, 20, 42, .62);
+        backdrop-filter: blur(10px);
     }
-    .app-navbar .navbar-brand { color: #064E3B; }
-    .app-navbar .navbar-links a { color: #475569 !important; }
+    .app-navbar .navbar-brand,
+    .app-navbar .navbar-links a { color: #F8FAFC !important; }
     #landing-title, #national-summary, #dashboard-tabs, #risk-context-title { scroll-margin-top: 6rem; }
     .navbar-links {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: clamp(14px, 2.4vw, 30px);
     }
     .navbar-links a {
         color: #475569 !important;
-        padding: 9px 14px;
-        border-radius: 999px;
-        font-size: .86rem;
+        font-size: .9rem;
         font-weight: 700;
         text-decoration: none !important;
-        transition: background-color .18s ease, color .18s ease, transform .18s ease;
     }
-    .navbar-links a:hover {
-        color: #047857 !important;
-        background: #ECFDF5;
-        transform: translateY(-1px);
-    }
+    .navbar-links a:hover { color: #047857 !important; }
     .navbar-brand {
         display: flex;
         align-items: center;
@@ -261,81 +253,23 @@ st.markdown(
         width: 34px;
         height: 34px;
         place-items: center;
-        border-radius: 12px;
-        background: linear-gradient(145deg, #D1FAE5, #A7F3D0);
+        border-radius: 10px;
+        background: #D1FAE5;
         font-size: 1.1rem;
-        box-shadow: inset 0 0 0 1px rgba(4, 120, 87, .08);
-    }
-    .navbar-brand-copy {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-    }
-    .navbar-brand-copy small {
-        color: #64748B;
-        font-size: .58rem;
-        font-weight: 800;
-        letter-spacing: .12em;
-    }
-    .navbar-cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 10px 15px;
-        border-radius: 999px;
-        background: #0F2D4D;
-        color: #FFFFFF !important;
-        font-size: .82rem;
-        font-weight: 800;
-        text-decoration: none !important;
-        white-space: nowrap;
-        transition: background-color .18s ease, transform .18s ease;
-    }
-    .navbar-cta:hover {
-        background: #16466D;
-        color: #FFFFFF !important;
-        transform: translateY(-1px);
     }
     .st-key-landing-hero {
         position: relative;
-        isolation: isolate;
-        box-sizing: border-box;
-        width: 100%;
-        min-height: 560px;
-        margin: -.5rem 0 28px;
-        padding: clamp(44px, 7vw, 82px) 24px 42px;
-        overflow: visible;
+        min-height: 360px;
+        margin: -2.5rem 0 24px;
+        padding: clamp(8px, 1.5vw, 18px) clamp(24px, 5vw, 56px) clamp(24px, 5vw, 56px);
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
         background: transparent;
         box-shadow: none;
     }
-    .st-key-landing-hero::before {
-        position: absolute;
-        z-index: -1;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 100vw;
-        transform: translateX(-50%);
-        background:
-            linear-gradient(180deg, rgba(7, 23, 44, .36) 0%, rgba(7, 23, 44, .34) 48%, rgba(7, 23, 44, .72) 100%),
-            url("app/static/background-peta-bencana.png") center 48% / cover,
-            #07172C;
-        content: "";
-        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .2);
-    }
-    .landing-hero-copy {
-        max-width: 1000px;
-        margin: 0 auto;
-        text-align: center;
-    }
+    .landing-hero-copy { max-width: 760px; }
     .landing-kicker {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 11px;
-        border: 1px solid rgba(167, 243, 208, .32);
-        border-radius: 999px;
-        background: rgba(15, 35, 62, .58);
         color: #A7F3D0;
         font-size: .76rem;
         font-weight: 800;
@@ -343,109 +277,62 @@ st.markdown(
         text-transform: uppercase;
     }
     .landing-title {
-        max-width: 1000px;
-        margin: 22px auto 16px;
+        margin: 10px 0 14px;
         color: #FFFFFF !important;
-        font-size: clamp(2.8rem, 6.2vw, 5.1rem);
+        font-size: clamp(2.4rem, 6vw, 4.5rem);
         font-weight: 800;
         line-height: 1.02;
-        letter-spacing: -.055em;
-        text-shadow: 0 4px 24px rgba(2, 10, 25, .28);
-    }
-    .landing-title-accent {
-        background: linear-gradient(90deg, #67E8F9, #A7F3D0 72%, #FDE68A);
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
+        letter-spacing: -.045em;
     }
     .landing-copy {
-        max-width: 760px;
-        margin: 0 auto 24px;
-        color: #F1F5F9 !important;
-        font-size: clamp(.98rem, 1.35vw, 1.12rem);
-        line-height: 1.7;
-        text-shadow: 0 2px 10px rgba(2, 10, 25, .48);
+        max-width: 620px;
+        margin: 0 0 22px;
+        color: #E2E8F0 !important;
+        font-size: clamp(.95rem, 1.5vw, 1.08rem);
+        line-height: 1.65;
     }
     .landing-stats {
         display: flex;
-        justify-content: center;
         flex-wrap: wrap;
-        gap: 10px;
-        margin: 0 auto 22px;
+        gap: 12px;
+        margin-bottom: 20px;
     }
     .landing-stat {
         display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-        padding: 9px 14px;
-        border: 1px solid rgba(203, 213, 225, .25);
-        border-radius: 999px;
-        background: rgba(15, 35, 62, .62);
+        flex-direction: column;
+        gap: 3px;
+        min-width: 150px;
+        padding: 12px 16px;
+        border: 1px solid rgba(226, 232, 240, .24);
+        border-radius: 10px;
+        background: rgba(15, 35, 62, .72);
         color: #D7E4F3;
         font-size: .76rem;
-        backdrop-filter: blur(8px);
+        backdrop-filter: blur(6px);
     }
     .landing-stat strong {
         color: #FFFFFF;
-        font-size: .88rem;
-    }
-    .landing-actions {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 12px;
+        font-size: 1.25rem;
     }
     .landing-cta {
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        padding: 11px 16px;
-        border-radius: 999px;
-        background: #14B8A6;
+        padding: 10px 15px;
+        border-radius: 8px;
+        background: #A7F3D0;
         color: #064E3B !important;
         font-size: .88rem;
         font-weight: 800;
         text-decoration: none !important;
-        box-shadow: 0 8px 20px rgba(20, 184, 166, .2);
-        transition: background-color .18s ease, transform .18s ease;
     }
-    .landing-cta:hover {
-        background: #5EEAD4;
-        transform: translateY(-1px);
-    }
-    .landing-cta-secondary {
-        display: inline-flex;
-        align-items: center;
-        padding: 10px 16px;
-        border: 1px solid rgba(226, 232, 240, .48);
-        border-radius: 999px;
-        background: rgba(15, 35, 62, .5);
-        color: #FFFFFF !important;
-        font-size: .88rem;
-        font-weight: 750;
-        text-decoration: none !important;
-        transition: background-color .18s ease, border-color .18s ease;
-    }
-    .landing-cta-secondary:hover {
-        border-color: rgba(167, 243, 208, .8);
-        background: rgba(15, 118, 110, .35);
-    }
-    .st-key-landing-hero [data-testid="stLayoutWrapper"] {
-        display: flex;
-        align-items: center;
-        width: 100%;
-    }
-    .st-key-landing-hero [data-testid="stPopover"] {
-        width: fit-content;
-        margin-top: 16px;
-    }
+    .landing-cta:hover { background: #D1FAE5; }
+    .st-key-landing-hero [data-testid="stPopover"] { margin-top: 16px; }
     .st-key-landing-hero [data-testid="stPopover"] button {
         min-width: 132px;
         border: 0;
-        border-radius: 999px;
-        background: #F8FAFC !important;
+        background: #A7F3D0 !important;
         color: #064E3B !important;
-        font-weight: 800;
     }
     .st-key-landing-hero [data-testid="stPopover"] button:hover {
         background: #D1FAE5 !important;
@@ -545,11 +432,11 @@ st.markdown(
         gap: clamp(20px, 4vw, 56px);
         margin: 28px 0 18px;
         padding: 24px;
-        border: 1px solid rgba(226, 232, 240, .9);
+        border: 1px solid rgba(226, 232, 240, .24);
         border-radius: 16px;
-        background: rgba(255, 255, 255, .92);
-        box-shadow: 0 12px 32px rgba(15, 23, 42, .1);
-        backdrop-filter: blur(12px);
+        background: rgba(5, 20, 42, .78);
+        box-shadow: 0 12px 32px rgba(2, 10, 25, .18);
+        backdrop-filter: blur(8px);
     }
     .risk-kicker {
         color: #047857;
@@ -560,13 +447,13 @@ st.markdown(
     }
     .risk-context h2 {
         margin: 7px 0 8px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: clamp(1.35rem, 2.4vw, 1.9rem);
         line-height: 1.2;
     }
     .risk-context-copy {
         margin: 0;
-        color: #475569;
+        color: #D7E4F3;
         line-height: 1.6;
     }
     .risk-topics {
@@ -577,10 +464,10 @@ st.markdown(
     .risk-topic {
         min-height: 130px;
         padding: 16px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid rgba(226, 232, 240, .28);
         border-left: 3px solid #059669;
         border-radius: 10px;
-        background: rgba(248, 250, 252, .9);
+        background: rgba(15, 35, 62, .8);
         transition: opacity .45s ease, transform .45s ease, box-shadow .2s ease;
     }
     .risk-topic[data-reveal-pending="true"] {
@@ -604,20 +491,21 @@ st.markdown(
     }
     .risk-topic h3 {
         margin: 8px 0 5px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: 1rem;
     }
     .risk-topic p {
         margin: 0;
-        color: #475569;
+        color: #D7E4F3;
         font-size: .85rem;
         line-height: 1.5;
     }
     .landing-data-note {
         margin: 0 0 20px;
-        color: #475569;
+        color: #E2E8F0;
         font-size: .78rem;
         line-height: 1.5;
+        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
     }
     .st-key-chat-bubble {
         position: fixed !important;
@@ -661,39 +549,45 @@ st.markdown(
     }
     .section-heading {
         margin: 20px 0 12px;
-        color: #0F172A;
+        color: #F8FAFC;
         font-size: 1.05rem;
         font-weight: 800;
+        text-shadow: 0 1px 4px rgba(2, 10, 25, .65);
     }
     .analysis-note {
         margin: -4px 0 16px;
-        color: #475569;
+        color: #CBD5E1;
         font-size: .82rem;
         line-height: 1.5;
+        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
     }
     .st-key-analysis-chart-trend,
     .st-key-analysis-chart-regions,
     .st-key-analysis-chart-priority {
         overflow: hidden;
         padding: 14px 14px 4px;
-        border: 1px solid rgba(203, 213, 225, .9);
-        border-radius: 18px;
+        border: 1px solid rgba(103, 232, 249, .3);
+        border-radius: 22px;
         background:
-            linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(240, 253, 250, .88));
+            linear-gradient(145deg, rgba(14, 116, 144, .34), rgba(7, 24, 45, .68) 58%, rgba(30, 64, 110, .32)),
+            rgba(4, 18, 38, .56);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, .9),
-            0 12px 30px rgba(15, 23, 42, .1);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+            inset 0 1px 0 rgba(224, 252, 255, .25),
+            inset 0 -1px 0 rgba(34, 211, 238, .12),
+            0 18px 42px rgba(2, 10, 25, .32),
+            0 0 28px rgba(14, 165, 233, .1);
+        backdrop-filter: blur(24px) saturate(175%);
+        -webkit-backdrop-filter: blur(24px) saturate(175%);
         transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
     }
     .st-key-analysis-chart-trend:hover,
     .st-key-analysis-chart-regions:hover,
     .st-key-analysis-chart-priority:hover {
-        border-color: rgba(16, 185, 129, .45);
+        border-color: rgba(103, 232, 249, .55);
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, .95),
-            0 16px 36px rgba(15, 23, 42, .14);
+            inset 0 1px 0 rgba(224, 252, 255, .3),
+            0 22px 48px rgba(2, 10, 25, .36),
+            0 0 32px rgba(14, 165, 233, .16);
         transform: translateY(-2px);
     }
     #national-summary { scroll-margin-top: 1.25rem; }
@@ -707,11 +601,11 @@ st.markdown(
         position: relative;
         min-height: 112px;
         padding: 16px 18px;
-        border: 1px solid rgba(226, 232, 240, .95);
+        border: 1px solid rgba(226, 232, 240, .28);
         border-radius: 12px;
-        background: rgba(255, 255, 255, .94);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
-        backdrop-filter: blur(10px);
+        background: rgba(5, 20, 42, .82);
+        box-shadow: 0 8px 24px rgba(2, 10, 25, .18);
+        backdrop-filter: blur(8px);
         overflow: hidden;
     }
     .kpi-card:hover {
@@ -733,13 +627,13 @@ st.markdown(
     .kpi-label {
         min-height: 40px;
         padding-right: 46px;
-        color: #475569;
+        color: #D7E4F3;
         font-size: .78rem;
         font-weight: 700;
         line-height: 1.35;
     }
     .kpi-value {
-        color: #0F172A;
+        color: #FFFFFF;
         font-size: clamp(1.5rem, 2.4vw, 2.15rem);
         font-weight: 800;
         line-height: 1;
@@ -747,7 +641,7 @@ st.markdown(
     }
     .kpi-detail {
         margin-top: 7px;
-        color: #64748B;
+        color: #CBD5E1;
         font-size: .72rem;
         font-weight: 600;
         line-height: 1.35;
@@ -770,31 +664,13 @@ st.markdown(
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 700px) {
-        [data-testid="stMain"] .block-container { padding: 4.75rem 1rem 2rem; }
-        .app-navbar {
-            top: 0;
-            left: 0;
-            right: 0;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 3px 8px;
-            padding: 7px 8px 8px;
-            border-radius: 0;
-        }
-        .navbar-links { justify-content: center; gap: 2px; }
-        .navbar-links a { padding: 6px 10px; font-size: .76rem; }
-        .navbar-brand { font-size: .88rem; }
-        .navbar-brand-mark { width: 28px; height: 28px; }
-        .navbar-brand-copy small { font-size: .52rem; }
-        .navbar-cta { display: none; }
-        .st-key-landing-hero {
-            min-height: 600px;
-            margin-top: -1.75rem;
-            padding: 78px 18px 34px;
-        }
-        .landing-title { font-size: clamp(2.35rem, 9.5vw, 3.6rem); }
-        .landing-stats { gap: 8px; }
-        .landing-stat { padding: 8px 11px; font-size: .7rem; }
+        [data-testid="stMain"] .block-container { padding: 6.5rem 1rem 2rem; }
+        .st-key-landing-hero { margin-top: -1.25rem; }
+        .app-navbar { align-items: flex-start; }
+        .navbar-links { gap: 12px; }
+        .navbar-links a { font-size: .8rem; }
+        .navbar-brand { font-size: .9rem; }
+        .navbar-brand-mark { width: 30px; height: 30px; }
         .risk-context { grid-template-columns: 1fr; gap: 16px; }
         [data-testid="stTabs"] [role="tablist"] { justify-content: flex-start; }
         [data-testid="stTabs"] button[role="tab"] { flex: 0 0 auto; }
@@ -809,7 +685,6 @@ st.markdown(
     @media (max-width: 450px) {
         .kpi-grid { grid-template-columns: 1fr; }
         .kpi-card { min-height: 96px; }
-        .landing-title { font-size: clamp(2.15rem, 10vw, 2.8rem); }
         .risk-topics { grid-template-columns: 1fr; }
         .risk-topic { min-height: auto; }
     }
@@ -849,19 +724,13 @@ st.markdown(
     <nav class="app-navbar" aria-label="Navigasi utama">
         <div class="navbar-brand">
             <span class="navbar-brand-mark" aria-hidden="true">🌿</span>
-            <span class="navbar-brand-copy">
-                <span>Pemetaan Bencana</span>
-                <small>INDONESIA • ANALISIS RISIKO</small>
-            </span>
+            <span>Pemetaan Bencana</span>
         </div>
         <div class="navbar-links">
             <a href="#landing-title">Beranda</a>
             <a href="#national-summary">Data</a>
-            <a href="#dashboard-tabs">Analisis</a>
+            <a href="#dashboard-tabs">Peta</a>
         </div>
-        <a class="navbar-cta" href="#dashboard-tabs">
-            Jelajahi peta <span aria-hidden="true">↗</span>
-        </a>
     </nav>
     """,
     unsafe_allow_html=True,
@@ -872,35 +741,25 @@ with st.container(key="landing-hero"):
         f"""
         <div class="landing-hero-copy">
             <div class="landing-kicker">Indonesia • Kesiapsiagaan bencana</div>
-            <h1 class="landing-title" id="landing-title">
-                Jelajahi Kerawanan<br><span class="landing-title-accent">Bencana Indonesia</span>
-            </h1>
+            <h1 class="landing-title" id="landing-title">Pemetaan Bencana</h1>
             <p class="landing-copy">
-                Lihat sebaran risiko dan data kejadian kabupaten/kota. Gunakan ringkasan
-                dan peta interaktif untuk mengenali wilayah yang perlu diprioritaskan.
+                Jelajahi data kejadian dan tingkat kerawanan kabupaten/kota di Indonesia.
+                Ringkasan wilayah membantu melihat pola risiko dan mendukung penentuan
+                prioritas mitigasi.
             </p>
             <div class="landing-stats">
                 <div class="landing-stat">
-                    <strong>{len(model['df']):,} wilayah</strong>
-                    <span>dalam katalog analisis</span>
-                </div>
-                <div class="landing-stat">
-                    <strong>{int((model['df']['prioritas_svm'] == 'Prioritas Tinggi').sum())} prioritas tinggi</strong>
-                    <span>klasifikasi SVM</span>
+                    <strong>{len(model['df']):,}</strong>
+                    <span>kabupaten/kota dalam dataset</span>
                 </div>
                 <div class="landing-stat">
                     <strong>2020–2024</strong>
-                    <span>periode data kejadian</span>
+                    <span>rentang data kejadian</span>
                 </div>
             </div>
-            <div class="landing-actions">
-                <a class="landing-cta" href="#national-summary">
-                    Lihat ringkasan <span aria-hidden="true">↓</span>
-                </a>
-                <a class="landing-cta-secondary" href="#dashboard-tabs">
-                    Buka peta interaktif
-                </a>
-            </div>
+            <a class="landing-cta" href="#national-summary">
+                Lihat ringkasan <span aria-hidden="true">↓</span>
+            </a>
         </div>
         """,
         unsafe_allow_html=True,
