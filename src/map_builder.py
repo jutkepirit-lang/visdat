@@ -17,29 +17,29 @@ def build_folium_map(
     geojson: Dict,
     df: pd.DataFrame,
     active_layer: str,
-    basemap: str,
     selected_code: str = "",
     selected_latlon=None,
 ) -> folium.Map:
     fmap = folium.Map(location=[-2.5, 118], zoom_start=5, tiles=None, control_scale=True)
-    if basemap == "Esri World Topographic Map":
-        folium.TileLayer(
-            tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-            attr="Tiles © Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors",
-            name="Esri World Topographic Map",
-            max_zoom=19,
-            overlay=False,
-            control=True,
-        ).add_to(fmap)
-    else:
-        folium.TileLayer(
-            tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-            attr="Tiles © Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors",
-            name="Esri World Street Map",
-            max_zoom=19,
-            overlay=False,
-            control=True,
-        ).add_to(fmap)
+    folium.Element(
+        """
+        <style>
+            .leaflet-top.leaflet-left {
+                top: 80px;
+                left: auto;
+                right: 10px;
+            }
+        </style>
+        """
+    ).add_to(fmap.get_root().header)
+    folium.TileLayer(
+        tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attr="Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+        name="Citra Satelit (Esri)",
+        max_zoom=19,
+        overlay=False,
+        control=True,
+    ).add_to(fmap)
 
     lookup = df.set_index("kode_wilayah")
     cluster_colors = ["#0284C7", "#38BDF8", "#059669", "#F59E0B", "#F43F5E", "#6366F1", "#14B8A6"]
@@ -65,7 +65,7 @@ def build_folium_map(
             return {"fillColor": "#CBD5E1", "color": "#64748B", "weight": 0.7, "fillOpacity": 0.55}
         color = color_for_row(row)
 
-        return {"fillColor": color, "color": "#475569", "weight": 0.8, "fillOpacity": 0.72}
+        return {"fillColor": color, "color": "#475569", "weight": 0.8, "fillOpacity": 0.42}
 
     def highlight(feature):
         return {"weight": 2.2, "color": "#0F172A", "fillOpacity": 0.9}
@@ -179,7 +179,7 @@ def build_folium_map(
         """
     ).add_to(fmap.get_root().html)
 
-    folium.LayerControl(collapsed=False).add_to(fmap)
+    folium.LayerControl(collapsed=True).add_to(fmap)
     if selected_latlon:
         folium.Marker(
             location=selected_latlon,
