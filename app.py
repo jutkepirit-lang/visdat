@@ -172,7 +172,7 @@ st.markdown(
         --slate-950: #0F172A;
         --slate-600: #475569;
         --slate-200: #E2E8F0;
-        --surface: #FFFFFF;
+        --surface: #F1F6F2;
     }
 
     html, body, [class*="css"] {
@@ -181,9 +181,9 @@ st.markdown(
 
     .stApp {
         background:
-            linear-gradient(rgba(248, 250, 252, .9), rgba(248, 250, 252, .93)),
+            linear-gradient(rgba(232, 240, 234, .9), rgba(236, 243, 237, .93)),
             url("app/static/background-peta-bencana.png") center / cover fixed,
-            #F8FAFC;
+            #E8F0EA;
         color: var(--slate-950);
     }
     [data-testid="stHeader"] {
@@ -191,13 +191,13 @@ st.markdown(
     }
     [data-testid="stMain"] .block-container {
         max-width: 1500px;
-        padding: 4.5rem 2rem 3rem;
+        padding: 5.5rem 2rem 3rem;
     }
     [data-testid="stTabs"] {
         padding: 18px;
         border: 1px solid rgba(226, 232, 240, .9);
         border-radius: 16px;
-        background: rgba(248, 250, 252, .94);
+        background: rgba(237, 244, 238, .96);
         box-shadow: 0 12px 32px rgba(15, 23, 42, .1);
     }
     [data-testid="stSidebar"],
@@ -214,13 +214,13 @@ st.markdown(
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        gap: clamp(10px, 1.4vw, 22px);
         box-sizing: border-box;
         width: 100%;
-        padding: 12px max(1.5rem, calc((100vw - 1500px) / 2 + 2rem));
+        padding: 8px max(1.25rem, calc((100vw - 1500px) / 2 + 2rem));
         margin: 0;
-        border-bottom: 1px solid #E2E8F0;
-        background: rgba(255, 255, 255, .97);
+        border-bottom: 1px solid #D5E1D8;
+        background: rgba(241, 246, 242, .98);
         box-shadow: 0 4px 18px rgba(15, 23, 42, .07);
         backdrop-filter: blur(14px);
     }
@@ -250,32 +250,31 @@ st.markdown(
     .navbar-brand {
         display: flex;
         align-items: center;
-        gap: 9px;
-        color: #064E3B;
-        font-size: 1.05rem;
-        font-weight: 800;
         white-space: nowrap;
     }
-    .navbar-brand-mark {
-        display: grid;
-        width: 34px;
-        height: 34px;
-        place-items: center;
-        border-radius: 12px;
-        background: linear-gradient(145deg, #D1FAE5, #A7F3D0);
-        font-size: 1.1rem;
-        box-shadow: inset 0 0 0 1px rgba(4, 120, 87, .08);
+    .navbar-brand img {
+        display: block;
+        width: 116px;
+        height: 100px;
+        object-fit: contain;
     }
-    .navbar-brand-copy {
+    .navbar-institution {
         display: flex;
-        flex-direction: column;
-        gap: 1px;
+        align-items: center;
+        gap: 9px;
+        padding-left: 18px;
+        border-left: 1px solid #D5E1D8;
+        color: #0F172A;
     }
-    .navbar-brand-copy small {
-        color: #64748B;
-        font-size: .58rem;
-        font-weight: 800;
-        letter-spacing: .12em;
+    .navbar-institution img {
+        display: block;
+        width: 44px;
+        height: 44px;
+        padding: 4px;
+        border: 1px solid #C9D9CE;
+        border-radius: 50%;
+        background: #0F2D4D;
+        object-fit: contain;
     }
     .navbar-cta {
         display: inline-flex;
@@ -443,7 +442,7 @@ st.markdown(
         min-width: 132px;
         border: 0;
         border-radius: 999px;
-        background: #F8FAFC !important;
+        background: #DDECE1 !important;
         color: #064E3B !important;
         font-weight: 800;
     }
@@ -480,7 +479,7 @@ st.markdown(
         margin-bottom: 16px;
         border: 1px solid #E2E8F0;
         border-radius: 12px;
-        background: #FFFFFF;
+        background: #E8F0EA;
         width: 100%;
         max-width: 100%;
         overflow-x: auto;
@@ -507,12 +506,12 @@ st.markdown(
         border: 1px solid var(--slate-200);
         border-radius: 12px;
         overflow: hidden;
-        background: #FFFFFF;
+        background: #F1F6F2;
     }
     [data-testid="stVerticalBlockBorderWrapper"] {
         border: 1px solid #E2E8F0 !important;
         border-radius: 12px !important;
-        background: #FFFFFF !important;
+        background: #EEF4EF !important;
         box-shadow: 0 1px 3px rgba(15, 23, 42, .04) !important;
         padding: 16px;
     }
@@ -547,7 +546,7 @@ st.markdown(
         padding: 24px;
         border: 1px solid rgba(226, 232, 240, .9);
         border-radius: 16px;
-        background: rgba(255, 255, 255, .92);
+        background: rgba(241, 246, 242, .96);
         box-shadow: 0 12px 32px rgba(15, 23, 42, .1);
         backdrop-filter: blur(12px);
     }
@@ -580,7 +579,7 @@ st.markdown(
         border: 1px solid #E2E8F0;
         border-left: 3px solid #059669;
         border-radius: 10px;
-        background: rgba(248, 250, 252, .9);
+        background: rgba(232, 240, 234, .92);
         transition: opacity .45s ease, transform .45s ease, box-shadow .2s ease;
     }
     .risk-topic[data-reveal-pending="true"] {
@@ -679,9 +678,9 @@ st.markdown(
         border: 1px solid rgba(203, 213, 225, .9);
         border-radius: 18px;
         background:
-            linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(240, 253, 250, .88));
+            linear-gradient(145deg, rgba(241, 246, 242, .97), rgba(221, 236, 225, .9));
         box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, .9),
+            inset 0 1px 0 rgba(255, 255, 255, .72),
             0 12px 30px rgba(15, 23, 42, .1);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
@@ -709,7 +708,7 @@ st.markdown(
         padding: 16px 18px;
         border: 1px solid rgba(226, 232, 240, .95);
         border-radius: 12px;
-        background: rgba(255, 255, 255, .94);
+        background: rgba(241, 246, 242, .96);
         box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
         backdrop-filter: blur(10px);
         overflow: hidden;
@@ -768,24 +767,41 @@ st.markdown(
     @media (max-width: 900px) {
         [data-testid="stMain"] .block-container { padding: 6.5rem 1.25rem 2rem; }
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .navbar-brand img { width: 96px; height: 82px; }
+        .navbar-institution { gap: 7px; padding-left: 12px; }
+        .navbar-institution img { width: 38px; height: 38px; }
+        .navbar-links a { padding: 8px 10px; }
     }
     @media (max-width: 700px) {
-        [data-testid="stMain"] .block-container { padding: 4.75rem 1rem 2rem; }
+        [data-testid="stMain"] .block-container { padding: 8.5rem 1rem 2rem; }
         .app-navbar {
             top: 0;
             left: 0;
             right: 0;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 3px 8px;
-            padding: 7px 8px 8px;
+            justify-content: space-between;
+            gap: 0 10px;
+            padding: 3px 12px 6px;
             border-radius: 0;
         }
-        .navbar-links { justify-content: center; gap: 2px; }
+        .navbar-brand img { width: 86px; height: 74px; }
+        .navbar-brand { order: 1; }
+        .navbar-institution {
+            order: 2;
+            gap: 6px;
+            padding-left: 0;
+            border-left: 0;
+        }
+        .navbar-institution img { width: 32px; height: 32px; padding: 3px; }
+        .navbar-links {
+            order: 3;
+            justify-content: center;
+            width: 100%;
+            gap: 2px;
+            padding-top: 3px;
+            border-top: 1px solid #E2E8F0;
+        }
         .navbar-links a { padding: 6px 10px; font-size: .76rem; }
-        .navbar-brand { font-size: .88rem; }
-        .navbar-brand-mark { width: 28px; height: 28px; }
-        .navbar-brand-copy small { font-size: .52rem; }
         .navbar-cta { display: none; }
         .st-key-landing-hero {
             min-height: 600px;
@@ -848,16 +864,16 @@ st.markdown(
     """
     <nav class="app-navbar" aria-label="Navigasi utama">
         <div class="navbar-brand">
-            <span class="navbar-brand-mark" aria-hidden="true">🌿</span>
-            <span class="navbar-brand-copy">
-                <span>Pemetaan Bencana</span>
-                <small>INDONESIA • ANALISIS RISIKO</small>
-            </span>
+            <img src="/app/static/green-risk-logo.png"
+                 alt="Green Risk — Disaster Risk & Green Infrastructure Analytics">
         </div>
         <div class="navbar-links">
             <a href="#landing-title">Beranda</a>
             <a href="#national-summary">Data</a>
             <a href="#dashboard-tabs">Analisis</a>
+        </div>
+        <div class="navbar-institution" aria-label="Universitas Teknokrat Indonesia">
+            <img src="/app/static/teknokrat-logo.png" alt="Logo Universitas Teknokrat Indonesia">
         </div>
         <a class="navbar-cta" href="#dashboard-tabs">
             Jelajahi peta <span aria-hidden="true">↗</span>
