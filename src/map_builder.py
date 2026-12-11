@@ -7,9 +7,9 @@ import pandas as pd
 
 
 LAYER_COLORS = {
-    "TINGGI": "#DC2626",
+    "TINGGI": "#E11D48",
     "SEDANG": "#F59E0B",
-    "RENDAH": "#059669",
+    "RENDAH": "#10B981",
 }
 
 
@@ -42,20 +42,20 @@ def build_folium_map(
         ).add_to(fmap)
 
     lookup = df.set_index("kode_wilayah")
-    cluster_colors = ["#2563EB", "#7C3AED", "#0891B2", "#EA580C", "#65A30D", "#DB2777", "#4F46E5"]
+    cluster_colors = ["#0284C7", "#38BDF8", "#059669", "#F59E0B", "#F43F5E", "#6366F1", "#14B8A6"]
 
     def color_for_row(row):
         if active_layer == "Tingkat Kerawanan Bencana":
             score = float(row["skor_kerawanan"])
-            return "#DC2626" if score >= 58 else "#F59E0B" if score >= 35 else "#059669"
+            return "#E11D48" if score >= 58 else "#F59E0B" if score >= 35 else "#10B981"
         elif active_layer == "Klaster K-Means":
             return cluster_colors[int(row["klaster"]) % len(cluster_colors)]
         elif active_layer == "Prediksi Dampak Linear Regression":
             score = float(row["prediksi_dampak"])
-            return "#DC2626" if score >= 58 else "#F59E0B" if score >= 35 else "#059669"
+            return "#E11D48" if score >= 58 else "#F59E0B" if score >= 35 else "#10B981"
         else:
             priority = str(row["prioritas_svm"])
-            return "#DC2626" if priority == "Prioritas Tinggi" else "#F59E0B" if priority == "Prioritas Sedang" else "#059669"
+            return "#E11D48" if priority == "Prioritas Tinggi" else "#F59E0B" if priority == "Prioritas Sedang" else "#10B981"
 
     def style(feature):
         props = feature.get("properties", {})
@@ -143,15 +143,15 @@ def build_folium_map(
 
     if active_layer in {"Tingkat Kerawanan Bencana", "Prediksi Dampak Linear Regression"}:
         legend_items = [
-            ("#DC2626", "Tinggi (≥58)"),
+            ("#E11D48", "Tinggi (≥58)"),
             ("#F59E0B", "Sedang (35–57)"),
-            ("#059669", "Rendah (<35)"),
+            ("#10B981", "Rendah (<35)"),
         ]
     elif active_layer == "Kelas Prioritas SVM":
         legend_items = [
-            ("#DC2626", "Prioritas Tinggi"),
+            ("#E11D48", "Prioritas Tinggi"),
             ("#F59E0B", "Prioritas Sedang"),
-            ("#059669", "Prioritas Rendah"),
+            ("#10B981", "Prioritas Rendah"),
         ]
     else:
         legend_items = [(color, f"Klaster {index}") for index, color in enumerate(cluster_colors)]
