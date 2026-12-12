@@ -149,7 +149,7 @@ def ask_gemini(api_key, conversation, context):
 
 st.set_page_config(
     page_title="Pemetaan Bencana",
-    page_icon="🌿",
+    page_icon=str(ROOT / "static" / "logo-green-risk.png"),
     layout="wide",
 )
 
@@ -182,7 +182,7 @@ st.markdown(
     .stApp {
         background:
             linear-gradient(rgba(2, 10, 25, .48), rgba(2, 10, 25, .58)),
-            url("app/static/background-peta-bencana.png") center / cover fixed,
+            url("app/static/background-peta-bencana-terang2.png") center / cover fixed,
             #07172C;
         color: var(--slate-950);
     }
@@ -253,9 +253,16 @@ st.markdown(
         width: 34px;
         height: 34px;
         place-items: center;
+        overflow: hidden;
         border-radius: 10px;
         background: #D1FAE5;
         font-size: 1.1rem;
+    }
+    .navbar-brand-mark img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
     .st-key-landing-hero {
         position: relative;
@@ -593,7 +600,7 @@ st.markdown(
     #national-summary { scroll-margin-top: 1.25rem; }
     .kpi-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 20px;
     }
@@ -723,7 +730,9 @@ st.markdown(
     """
     <nav class="app-navbar" aria-label="Navigasi utama">
         <div class="navbar-brand">
-            <span class="navbar-brand-mark" aria-hidden="true">🌿</span>
+            <span class="navbar-brand-mark" aria-hidden="true">
+                <img src="app/static/logo-green-risk.png" alt="">
+            </span>
             <span>Pemetaan Bencana</span>
         </div>
         <div class="navbar-links">
@@ -833,11 +842,17 @@ st.markdown('<div class="section-heading" id="national-summary">Ringkasan Berdas
 
 filter_context = f"{selected_province} · {selected_disaster}"
 high_priority_count = int((df["prioritas_svm"] == "Prioritas Tinggi").sum())
+total_disaster_count = int(df["total_kejadian"].sum())
 kpi_values = [
     (
         "blue", "▦", "Kabupaten/Kota dalam Filter",
         f"{len(df):,}".replace(",", "."),
         filter_context,
+    ),
+    (
+        "coral", "Σ", "Total Kejadian Bencana",
+        f"{total_disaster_count:,}".replace(",", "."),
+        "akumulasi 2020–2024 · filter aktif",
     ),
     (
         "coral", "!", "Kabupaten/Kota Prioritas Tinggi",
