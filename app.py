@@ -181,9 +181,9 @@ st.markdown(
 
     .stApp {
         background:
-            linear-gradient(rgba(2, 10, 25, .48), rgba(2, 10, 25, .58)),
-            url("app/static/background-peta-bencana-terang2.png") center / cover fixed,
-            #07172C;
+            linear-gradient(rgba(248, 250, 252, .38), rgba(248, 250, 252, .62)),
+            url("app/static/background-peta-bencana-cerah.webp") center / cover fixed,
+            #EAF4FB;
         color: var(--slate-950);
     }
     [data-testid="stHeader"] {
@@ -219,12 +219,13 @@ st.markdown(
         width: 100%;
         padding: 12px max(1rem, calc((100vw - 1500px) / 2 + 2rem));
         margin: 0;
-        border-bottom: 1px solid rgba(226, 232, 240, .36);
-        background: rgba(5, 20, 42, .62);
+        border-bottom: 1px solid rgba(203, 213, 225, .8);
+        background: rgba(255, 255, 255, .8);
         backdrop-filter: blur(10px);
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
     }
-    .app-navbar .navbar-brand,
-    .app-navbar .navbar-links a { color: #F8FAFC !important; }
+    .app-navbar .navbar-brand { color: #064E3B !important; }
+    .app-navbar .navbar-links a { color: #334155 !important; }
     #landing-title, #national-summary, #dashboard-tabs, #risk-context-title { scroll-margin-top: 6rem; }
     .navbar-links {
         display: flex;
@@ -277,7 +278,7 @@ st.markdown(
     }
     .landing-hero-copy { max-width: 760px; }
     .landing-kicker {
-        color: #A7F3D0;
+        color: #047857;
         font-size: .76rem;
         font-weight: 800;
         letter-spacing: .13em;
@@ -285,7 +286,7 @@ st.markdown(
     }
     .landing-title {
         margin: 10px 0 14px;
-        color: #FFFFFF !important;
+        color: #0F172A !important;
         font-size: clamp(2.4rem, 6vw, 4.5rem);
         font-weight: 800;
         line-height: 1.02;
@@ -294,7 +295,7 @@ st.markdown(
     .landing-copy {
         max-width: 620px;
         margin: 0 0 22px;
-        color: #E2E8F0 !important;
+        color: #334155 !important;
         font-size: clamp(.95rem, 1.5vw, 1.08rem);
         line-height: 1.65;
     }
@@ -310,15 +311,15 @@ st.markdown(
         gap: 3px;
         min-width: 150px;
         padding: 12px 16px;
-        border: 1px solid rgba(226, 232, 240, .24);
+        border: 1px solid rgba(203, 213, 225, .9);
         border-radius: 10px;
-        background: rgba(15, 35, 62, .72);
-        color: #D7E4F3;
+        background: rgba(255, 255, 255, .84);
+        color: #475569;
         font-size: .76rem;
         backdrop-filter: blur(6px);
     }
     .landing-stat strong {
-        color: #FFFFFF;
+        color: #0F172A;
         font-size: 1.25rem;
     }
     .landing-cta {
@@ -327,22 +328,22 @@ st.markdown(
         gap: 10px;
         padding: 10px 15px;
         border-radius: 8px;
-        background: #A7F3D0;
-        color: #064E3B !important;
+        background: #047857;
+        color: #FFFFFF !important;
         font-size: .88rem;
         font-weight: 800;
         text-decoration: none !important;
     }
-    .landing-cta:hover { background: #D1FAE5; }
+    .landing-cta:hover { background: #065F46; }
     .st-key-landing-hero [data-testid="stPopover"] { margin-top: 16px; }
     .st-key-landing-hero [data-testid="stPopover"] button {
         min-width: 132px;
         border: 0;
-        background: #A7F3D0 !important;
-        color: #064E3B !important;
+        background: #047857 !important;
+        color: #FFFFFF !important;
     }
     .st-key-landing-hero [data-testid="stPopover"] button:hover {
-        background: #D1FAE5 !important;
+        background: #065F46 !important;
     }
     [data-testid="stMetric"] {
         background: var(--surface);
@@ -439,10 +440,10 @@ st.markdown(
         gap: clamp(20px, 4vw, 56px);
         margin: 28px 0 18px;
         padding: 24px;
-        border: 1px solid rgba(226, 232, 240, .24);
+        border: 1px solid rgba(203, 213, 225, .9);
         border-radius: 16px;
-        background: rgba(5, 20, 42, .78);
-        box-shadow: 0 12px 32px rgba(2, 10, 25, .18);
+        background: rgba(255, 255, 255, .86);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, .10);
         backdrop-filter: blur(8px);
     }
     .risk-kicker {
@@ -454,13 +455,13 @@ st.markdown(
     }
     .risk-context h2 {
         margin: 7px 0 8px;
-        color: #F8FAFC;
+        color: #0F172A;
         font-size: clamp(1.35rem, 2.4vw, 1.9rem);
         line-height: 1.2;
     }
     .risk-context-copy {
         margin: 0;
-        color: #D7E4F3;
+        color: #475569;
         line-height: 1.6;
     }
     .risk-topics {
@@ -471,10 +472,10 @@ st.markdown(
     .risk-topic {
         min-height: 130px;
         padding: 16px;
-        border: 1px solid rgba(226, 232, 240, .28);
+        border: 1px solid rgba(203, 213, 225, .9);
         border-left: 3px solid #059669;
         border-radius: 10px;
-        background: rgba(15, 35, 62, .8);
+        background: rgba(255, 255, 255, .88);
         transition: opacity .45s ease, transform .45s ease, box-shadow .2s ease;
     }
     .risk-topic[data-reveal-pending="true"] {
@@ -486,7 +487,7 @@ st.markdown(
         transform: translateY(0);
     }
     .risk-topic:hover {
-        box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, .10);
         transform: translateY(-3px);
     }
     .risk-topic-label {
@@ -498,21 +499,21 @@ st.markdown(
     }
     .risk-topic h3 {
         margin: 8px 0 5px;
-        color: #F8FAFC;
+        color: #0F172A;
         font-size: 1rem;
     }
     .risk-topic p {
         margin: 0;
-        color: #D7E4F3;
+        color: #475569;
         font-size: .85rem;
         line-height: 1.5;
     }
     .landing-data-note {
         margin: 0 0 20px;
-        color: #E2E8F0;
+        color: #475569;
         font-size: .78rem;
         line-height: 1.5;
-        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
+        text-shadow: 0 1px 2px rgba(255, 255, 255, .85);
     }
     .st-key-chat-bubble {
         position: fixed !important;
@@ -556,33 +557,29 @@ st.markdown(
     }
     .section-heading {
         margin: 20px 0 12px;
-        color: #F8FAFC;
+        color: #0F172A;
         font-size: 1.05rem;
         font-weight: 800;
-        text-shadow: 0 1px 4px rgba(2, 10, 25, .65);
+        text-shadow: 0 1px 2px rgba(255, 255, 255, .85);
     }
     .analysis-note {
         margin: -4px 0 16px;
-        color: #CBD5E1;
+        color: #475569;
         font-size: .82rem;
         line-height: 1.5;
-        text-shadow: 0 1px 3px rgba(2, 10, 25, .7);
+        text-shadow: 0 1px 2px rgba(255, 255, 255, .85);
     }
     .st-key-analysis-chart-trend,
     .st-key-analysis-chart-regions,
     .st-key-analysis-chart-priority {
         overflow: hidden;
         padding: 14px 14px 4px;
-        border: 1px solid rgba(103, 232, 249, .3);
+        border: 1px solid rgba(186, 214, 235, .9);
         border-radius: 22px;
         background:
-            linear-gradient(145deg, rgba(14, 116, 144, .34), rgba(7, 24, 45, .68) 58%, rgba(30, 64, 110, .32)),
-            rgba(4, 18, 38, .56);
+            linear-gradient(145deg, rgba(255, 255, 255, .94), rgba(224, 242, 254, .74));
         box-shadow:
-            inset 0 1px 0 rgba(224, 252, 255, .25),
-            inset 0 -1px 0 rgba(34, 211, 238, .12),
-            0 18px 42px rgba(2, 10, 25, .32),
-            0 0 28px rgba(14, 165, 233, .1);
+            0 12px 28px rgba(15, 23, 42, .10);
         backdrop-filter: blur(24px) saturate(175%);
         -webkit-backdrop-filter: blur(24px) saturate(175%);
         transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
@@ -590,11 +587,9 @@ st.markdown(
     .st-key-analysis-chart-trend:hover,
     .st-key-analysis-chart-regions:hover,
     .st-key-analysis-chart-priority:hover {
-        border-color: rgba(103, 232, 249, .55);
+        border-color: rgba(14, 165, 233, .5);
         box-shadow:
-            inset 0 1px 0 rgba(224, 252, 255, .3),
-            0 22px 48px rgba(2, 10, 25, .36),
-            0 0 32px rgba(14, 165, 233, .16);
+            0 16px 34px rgba(15, 23, 42, .10);
         transform: translateY(-2px);
     }
     #national-summary { scroll-margin-top: 1.25rem; }
@@ -608,10 +603,10 @@ st.markdown(
         position: relative;
         min-height: 112px;
         padding: 16px 18px;
-        border: 1px solid rgba(226, 232, 240, .28);
+        border: 1px solid rgba(203, 213, 225, .9);
         border-radius: 12px;
-        background: rgba(5, 20, 42, .82);
-        box-shadow: 0 8px 24px rgba(2, 10, 25, .18);
+        background: rgba(255, 255, 255, .86);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .10);
         backdrop-filter: blur(8px);
         overflow: hidden;
     }
@@ -634,13 +629,13 @@ st.markdown(
     .kpi-label {
         min-height: 40px;
         padding-right: 46px;
-        color: #D7E4F3;
+        color: #475569;
         font-size: .78rem;
         font-weight: 700;
         line-height: 1.35;
     }
     .kpi-value {
-        color: #FFFFFF;
+        color: #0F172A;
         font-size: clamp(1.5rem, 2.4vw, 2.15rem);
         font-weight: 800;
         line-height: 1;
@@ -648,7 +643,7 @@ st.markdown(
     }
     .kpi-detail {
         margin-top: 7px;
-        color: #CBD5E1;
+        color: #64748B;
         font-size: .72rem;
         font-weight: 600;
         line-height: 1.35;

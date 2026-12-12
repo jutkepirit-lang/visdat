@@ -25,13 +25,13 @@ def style_axis(ax):
 def style_summary_axis(ax, title: str, grid_axis: str):
     ax.set_facecolor("none")
     ax.set_axisbelow(True)
-    ax.grid(axis=grid_axis, color="#38BDF8", alpha=0.18, linewidth=0.8)
+    ax.grid(axis=grid_axis, color="#94A3B8", alpha=0.28, linewidth=0.8)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    ax.tick_params(colors="#B8D7E8", labelsize=9)
-    ax.set_title(title, color="#E6FBFF", fontsize=12, fontweight="bold", pad=14)
-    ax.xaxis.label.set_color("#9BC8DA")
-    ax.yaxis.label.set_color("#9BC8DA")
+    ax.tick_params(colors="#475569", labelsize=9)
+    ax.set_title(title, color="#0F172A", fontsize=12, fontweight="bold", pad=14)
+    ax.xaxis.label.set_color("#64748B")
+    ax.yaxis.label.set_color("#64748B")
     ax.xaxis.label.set_size(9)
     ax.yaxis.label.set_size(9)
 
@@ -42,7 +42,7 @@ def plot_priority_distribution(df: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(7, 4))
     fig.patch.set_facecolor("none")
     fig.patch.set_alpha(0)
-    colors = ["#FB7185", "#FBBF24", "#22D3EE"]
+    colors = ["#F43F5E", "#F59E0B", "#0EA5E9"]
     values = counts.to_numpy()
     total = int(values.sum())
     wedges, _, _ = ax.pie(
@@ -52,12 +52,12 @@ def plot_priority_distribution(df: pd.DataFrame):
         colors=colors,
         autopct=lambda percent: f"{percent:.0f}%" if percent >= 5 else "",
         pctdistance=0.78,
-        textprops={"color": "#E6FBFF", "fontsize": 9, "fontweight": "bold"},
-        wedgeprops={"width": 0.3, "edgecolor": "#0B1930", "linewidth": 2},
+        textprops={"color": "#0F172A", "fontsize": 9, "fontweight": "bold"},
+        wedgeprops={"width": 0.3, "edgecolor": "#FFFFFF", "linewidth": 2},
     )
-    ax.text(0, 0.06, f"{total:,}", ha="center", va="center", color="#FFFFFF", fontsize=20, fontweight="bold")
-    ax.text(0, -0.16, "wilayah", ha="center", va="center", color="#9BC8DA", fontsize=9)
-    ax.set_title("Komposisi Prioritas Penanganan", color="#E6FBFF", fontsize=12, fontweight="bold", pad=14)
+    ax.text(0, 0.06, f"{total:,}", ha="center", va="center", color="#0F172A", fontsize=20, fontweight="bold")
+    ax.text(0, -0.16, "wilayah", ha="center", va="center", color="#0F172A", fontsize=9)
+    ax.set_title("Komposisi Prioritas Penanganan", color="#0F172A", fontsize=12, fontweight="bold", pad=14)
     legend_labels = [
         f"{label} · {int(value):,} ({value / total:.0%})" if total else f"{label} · 0"
         for label, value in zip(order, values)
@@ -71,7 +71,7 @@ def plot_priority_distribution(df: pd.DataFrame):
         fontsize=8,
     )
     for label in legend.get_texts():
-        label.set_color("#C8E1EF")
+        label.set_color("#0F172A")
     fig.tight_layout()
     return fig
 
@@ -86,17 +86,17 @@ def plot_annual_disaster_trend(df: pd.DataFrame):
     fig.patch.set_facecolor("none")
     fig.patch.set_alpha(0)
     style_summary_axis(ax, "Kejadian tercatat per tahun", "y")
-    ax.plot(years, values, color="#22D3EE", linewidth=10, alpha=0.10, zorder=2)
-    ax.plot(years, values, color="#22D3EE", linewidth=5, alpha=0.24, zorder=2)
+    ax.plot(years, values, color="#0284C7", linewidth=10, alpha=0.10, zorder=2)
+    ax.plot(years, values, color="#0284C7", linewidth=5, alpha=0.24, zorder=2)
     ax.plot(
         years,
         values,
         marker="o",
         markersize=8,
-        markerfacecolor="#0B1930",
-        markeredgecolor="#CFFAFE",
+        markerfacecolor="#FFFFFF",
+        markeredgecolor="#0284C7",
         markeredgewidth=2.5,
-        color="#22D3EE",
+        color="#0284C7",
         linewidth=2.8,
         zorder=4,
     )
@@ -108,10 +108,10 @@ def plot_annual_disaster_trend(df: pd.DataFrame):
             xytext=(0, 11),
             textcoords="offset points",
             ha="center",
-            color="#E6FBFF",
+            color="#0F172A",
             fontsize=8,
             fontweight="bold",
-            bbox={"boxstyle": "round,pad=0.3", "facecolor": "#0C263B", "edgecolor": "#164E63", "linewidth": 0.6},
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "#FFFFFF", "edgecolor": "#CBD5E1", "linewidth": 0.6},
         )
     ax.set_xticks(years)
     ax.set_xlabel("Tahun")
@@ -129,7 +129,7 @@ def plot_top_disaster_events(df: pd.DataFrame, limit: int = 10):
     style_summary_axis(ax, f"{len(top)} kabupaten/kota dengan kejadian terbanyak", "x")
     y_positions = np.arange(len(top))
     values = top["total_kejadian"].to_numpy()
-    ax.barh(y_positions + 0.08, values, color="#06283E", height=0.58, zorder=2)
+    ax.barh(y_positions + 0.08, values, color="#E2E8F0", height=0.58, zorder=2)
     colors = ["#0E7490", "#0891B2", "#06B6D4", "#22D3EE", "#38BDF8", "#60A5FA", "#818CF8", "#A78BFA", "#F97316", "#FBBF24"]
     bars = ax.barh(
         y_positions,
@@ -141,7 +141,7 @@ def plot_top_disaster_events(df: pd.DataFrame, limit: int = 10):
         zorder=3,
     )
     ax.set_yticks(y_positions, top["nama_wilayah"])
-    ax.bar_label(bars, fmt="%.0f", padding=6, color="#E6FBFF", fontsize=8, fontweight="bold")
+    ax.bar_label(bars, fmt="%.0f", padding=6, color="#0F172A", fontsize=8, fontweight="bold")
     ax.invert_yaxis()
     ax.set_xlabel("Total kejadian tercatat (2020–2024)")
     ax.set_xlim(0, max(float(top["total_kejadian"].max()) * 1.18, 1))
