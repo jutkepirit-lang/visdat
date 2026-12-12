@@ -264,16 +264,16 @@ st.markdown(
     }
     .st-key-landing-hero {
         position: relative;
-        min-height: 360px;
+        min-height: clamp(480px, 64vh, 620px);
         margin: -2.5rem 0 24px;
-        padding: clamp(8px, 1.5vw, 18px) clamp(24px, 5vw, 56px) clamp(24px, 5vw, 56px);
+        padding: clamp(32px, 4vw, 72px) clamp(24px, 5vw, 56px);
         overflow: hidden;
         border: 0;
-        border-radius: 0;
+        border-radius: 28px;
         background:
             url("app/static/background-peta-bencana-gradasi.webp") center / cover no-repeat,
             #EAF4FB;
-        box-shadow: none;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .10);
     }
     .landing-hero-copy { max-width: 760px; }
     .landing-kicker {
@@ -672,7 +672,11 @@ st.markdown(
     }
     @media (max-width: 700px) {
         [data-testid="stMain"] .block-container { padding: 6.5rem 1rem 2rem; }
-        .st-key-landing-hero { margin-top: -1.25rem; }
+        .st-key-landing-hero {
+            min-height: 430px;
+            margin-top: -1.25rem;
+            border-radius: 20px;
+        }
         .app-navbar { align-items: flex-start; }
         .navbar-links { gap: 12px; }
         .navbar-links a { font-size: .8rem; }
