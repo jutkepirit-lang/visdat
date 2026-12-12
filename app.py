@@ -264,8 +264,8 @@ st.markdown(
     }
     .st-key-landing-hero {
         position: relative;
-        min-height: clamp(480px, 64vh, 620px);
-        margin: -2.5rem 0 24px;
+        min-height: calc(100svh - 4rem);
+        margin: -2.5rem 0 72px;
         padding: clamp(32px, 4vw, 72px) clamp(24px, 5vw, 56px);
         overflow: hidden;
         border: 0;
@@ -290,6 +290,10 @@ st.markdown(
         font-weight: 800;
         line-height: 1.02;
         letter-spacing: -.045em;
+    }
+    .landing-title-word {
+        display: inline-block;
+        will-change: transform, opacity;
     }
     .landing-copy {
         max-width: 620px;
@@ -443,7 +447,7 @@ st.markdown(
         grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
         align-items: center;
         gap: clamp(20px, 4vw, 56px);
-        margin: 28px 0 18px;
+        margin: 0 0 18px;
         padding: 24px;
         border: 1px solid rgba(203, 213, 225, .9);
         border-radius: 16px;
@@ -673,8 +677,9 @@ st.markdown(
     @media (max-width: 700px) {
         [data-testid="stMain"] .block-container { padding: 6.5rem 1rem 2rem; }
         .st-key-landing-hero {
-            min-height: 430px;
+            min-height: calc(100svh - 5.25rem);
             margin-top: -1.25rem;
+            margin-bottom: 48px;
             border-radius: 20px;
         }
         .app-navbar { align-items: flex-start; }
@@ -754,7 +759,10 @@ with st.container(key="landing-hero"):
         f"""
         <div class="landing-hero-copy">
             <div class="landing-kicker">Indonesia • Kesiapsiagaan bencana</div>
-            <h1 class="landing-title" id="landing-title">Pemetaan Bencana</h1>
+            <h1 class="landing-title" id="landing-title" aria-label="Pemetaan Bencana">
+                <span class="landing-title-word" aria-hidden="true">Pemetaan</span>
+                <span class="landing-title-word" aria-hidden="true">Bencana</span>
+            </h1>
             <p class="landing-copy">
                 Jelajahi data kejadian dan tingkat kerawanan kabupaten/kota di Indonesia.
                 Ringkasan wilayah membantu melihat pola risiko dan mendukung penentuan
@@ -1163,25 +1171,99 @@ st.html(
     (() => {
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const topics = document.querySelectorAll(".risk-topic:not(.is-visible)");
+
+        const loadScript = (src) => new Promise((resolve, reject) => {
+            const existing = document.querySelector(`script[src="${src}"]`);
+            if (existing) {
+                if (existing.dataset.loaded === "true") {
+                    resolve();
+                } else {
+                    existing.addEventListener("load", resolve, { once: true });
+                    existing.addEventListener("error", reject, { once: true });
+                }
+                return;
+            }
+
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = () => {
+                script.dataset.loaded = "true";
+                resolve();
+            };
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+
         if (reducedMotion || !("IntersectionObserver" in window)) {
             topics.forEach((topic) => topic.classList.add("is-visible"));
-            return;
+        } else {
+            const observer = new IntersectionObserver((entries, currentObserver) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("is-visible");
+                    entry.target.removeAttribute("data-reveal-pending");
+                    currentObserver.unobserve(entry.target);
+                });
+            }, { threshold: 0.15 });
+
+            topics.forEach((topic, index) => {
+                topic.dataset.revealPending = "true";
+                topic.style.transitionDelay = `${index * 100}ms`;
+                observer.observe(topic);
+            });
         }
 
-        const observer = new IntersectionObserver((entries, currentObserver) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add("is-visible");
-                entry.target.removeAttribute("data-reveal-pending");
-                currentObserver.unobserve(entry.target);
-            });
-        }, { threshold: 0.15 });
+        if (reducedMotion) return;
 
-        topics.forEach((topic, index) => {
-            topic.dataset.revealPending = "true";
-            topic.style.transitionDelay = `${index * 100}ms`;
-            observer.observe(topic);
-        });
+        loadScript("https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js")
+            .then(() => Promise.all([
+                loadScript("https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"),
+                loadScript("https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"),
+            ]))
+            .then(() => {
+            const { gsap } = window;
+            const { ScrollTrigger } = window;
+            const Lenis = window.Lenis;
+            if (!gsap || !ScrollTrigger || !Lenis) return;
+
+            gsap.registerPlugin(ScrollTrigger);
+
+            const lenis = new Lenis({
+                autoRaf: false,
+                lerp: 0.08,
+                smoothWheel: true,
+            });
+            lenis.on("scroll", ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+
+            document.querySelectorAll('a[href^="#"]').forEach((link) => {
+                link.addEventListener("click", (event) => {
+                    const target = document.querySelector(link.getAttribute("href"));
+                    if (!target) return;
+                    event.preventDefault();
+                    lenis.scrollTo(target, { offset: -80, duration: 1.1 });
+                });
+            });
+
+            gsap.fromTo(
+                ".landing-title-word",
+                { opacity: 0, y: 36 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    stagger: 0.16,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: ".st-key-landing-hero",
+                        start: "top 90%",
+                        end: "bottom 40%",
+                        scrub: 1,
+                    },
+                },
+            );
+            })
+            .catch((error) => console.warn("Animasi dashboard tidak dapat dimuat.", error));
     })();
     </script>
     """,
