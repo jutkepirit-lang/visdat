@@ -181,8 +181,8 @@ st.markdown(
 
     .stApp {
         background:
-            linear-gradient(rgba(248, 250, 252, .38), rgba(248, 250, 252, .62)),
-            url("app/static/background-peta-bencana-cerah.webp") center / cover fixed,
+            linear-gradient(90deg, rgba(248, 250, 252, .78) 0%, rgba(248, 250, 252, .5) 50%, rgba(248, 250, 252, .2) 100%),
+            url("app/static/background-peta-bencana-tenang.webp") center / cover fixed,
             #EAF4FB;
         color: var(--slate-950);
     }
@@ -341,6 +341,12 @@ st.markdown(
         border: 0;
         background: #047857 !important;
         color: #FFFFFF !important;
+    }
+    .st-key-landing-hero [data-testid="stPopover"] button p,
+    .st-key-landing-hero [data-testid="stPopover"] button span,
+    .st-key-landing-hero [data-testid="stPopover"] button svg {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
     }
     .st-key-landing-hero [data-testid="stPopover"] button:hover {
         background: #065F46 !important;
