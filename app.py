@@ -180,10 +180,7 @@ st.markdown(
     }
 
     .stApp {
-        background:
-            linear-gradient(90deg, rgba(248, 250, 252, .78) 0%, rgba(248, 250, 252, .5) 50%, rgba(248, 250, 252, .2) 100%),
-            url("app/static/background-peta-bencana-tenang.webp") center / cover fixed,
-            #EAF4FB;
+        background: #EAF4FB;
         color: var(--slate-950);
     }
     [data-testid="stHeader"] {
@@ -273,7 +270,9 @@ st.markdown(
         overflow: hidden;
         border: 0;
         border-radius: 0;
-        background: transparent;
+        background:
+            url("app/static/background-peta-bencana-gradasi.webp") center / cover no-repeat,
+            #EAF4FB;
         box-shadow: none;
     }
     .landing-hero-copy { max-width: 760px; }
