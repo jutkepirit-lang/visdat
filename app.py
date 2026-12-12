@@ -177,6 +177,7 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+        scroll-behavior: smooth;
     }
 
     .stApp {
@@ -1216,35 +1217,13 @@ st.html(
         if (reducedMotion) return;
 
         loadScript("https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js")
-            .then(() => Promise.all([
-                loadScript("https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"),
-                loadScript("https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"),
-            ]))
+            .then(() => loadScript("https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"))
             .then(() => {
             const { gsap } = window;
             const { ScrollTrigger } = window;
-            const Lenis = window.Lenis;
-            if (!gsap || !ScrollTrigger || !Lenis) return;
+            if (!gsap || !ScrollTrigger) return;
 
             gsap.registerPlugin(ScrollTrigger);
-
-            const lenis = new Lenis({
-                autoRaf: false,
-                lerp: 0.08,
-                smoothWheel: true,
-            });
-            lenis.on("scroll", ScrollTrigger.update);
-            gsap.ticker.add((time) => lenis.raf(time * 1000));
-            gsap.ticker.lagSmoothing(0);
-
-            document.querySelectorAll('a[href^="#"]').forEach((link) => {
-                link.addEventListener("click", (event) => {
-                    const target = document.querySelector(link.getAttribute("href"));
-                    if (!target) return;
-                    event.preventDefault();
-                    lenis.scrollTo(target, { offset: -80, duration: 1.1 });
-                });
-            });
 
             gsap.fromTo(
                 ".landing-title-word",
